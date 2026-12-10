@@ -1,0 +1,7 @@
+{
+  "name": "miniapp-cli-sdk-electron-example",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "productName": "MiniApp CLI SDK E2E"
+}

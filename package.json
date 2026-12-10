@@ -1,0 +1,79 @@
+{
+  "name": "@cortex/miniapp-cli-sdk",
+  "version": "0.5.2",
+  "description": "Connect a standalone desktop Mini App directly to a locally installed agent CLI without Cortex.",
+  "keywords": [
+    "antigravity",
+    "claude",
+    "cli",
+    "codex",
+    "computer-use",
+    "cua-driver",
+    "electron",
+    "grok",
+    "kimi",
+    "miniapp",
+    "muse",
+    "sdk",
+    "tauri"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thisiscortex/cortex-miniapp-sdk.git"
+  },
+  "homepage": "https://github.com/thisiscortex/cortex-miniapp-sdk#readme",
+  "bugs": "https://github.com/thisiscortex/cortex-miniapp-sdk/issues",
+  "type": "module",
+  "main": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    },
+    "./browser": {
+      "types": "./browser.d.ts",
+      "import": "./browser.mjs"
+    },
+    "./sidecar": "./sidecar.mjs",
+    "./computer-use": {
+      "types": "./computer-use.d.ts",
+      "import": "./computer-use.mjs"
+    }
+  },
+  "bin": {
+    "miniapp-cli-sidecar": "./sidecar.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "provider-adapters.mjs",
+    "browser.mjs",
+    "browser.d.ts",
+    "sidecar.mjs",
+    "computer-use.mjs",
+    "computer-use.d.ts",
+    "computer-install.mjs",
+    "computer-driver.mjs",
+    "computer-broker.mjs",
+    "computer-mcp.mjs",
+    "cua-driver-descriptor.mjs",
+    "README.md",
+    "docs.html",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test sdk.test.mjs computer-use.test.mjs && node scripts/check-version.mjs && node scripts/verify-package.mjs",
+    "verify:live": "MINIAPP_CLI_SDK_LIVE=1 MINIAPP_CLI_SDK_LIVE_PROVIDERS=codex node scripts/verify-live.mjs",
+    "verify:session-live": "MINIAPP_CLI_SDK_LIVE=1 MINIAPP_CLI_SDK_LIVE_PROVIDERS=codex MINIAPP_CLI_SDK_LIVE_PERSIST=1 node scripts/verify-live.mjs",
+    "verify:live:computer": "MINIAPP_CLI_SDK_LIVE_COMPUTER=1 MINIAPP_CLI_SDK_LIVE_PROVIDERS=codex node scripts/verify-live-computer.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false
+}
