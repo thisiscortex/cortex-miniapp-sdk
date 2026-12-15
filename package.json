@@ -17,7 +17,7 @@
     "sdk",
     "tauri"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thisiscortex/cortex-miniapp-sdk.git"
