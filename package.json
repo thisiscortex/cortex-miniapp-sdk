@@ -1,6 +1,6 @@
 {
   "name": "@cortex/miniapp-cli-sdk",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Connect a standalone desktop Mini App directly to a locally installed agent CLI without Cortex.",
   "keywords": [
     "antigravity",

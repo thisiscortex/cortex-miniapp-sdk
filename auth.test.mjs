@@ -6,7 +6,7 @@ import test from 'node:test';
 import readline from 'node:readline';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createCliAuth } from './auth.mjs';
+import { createCliAuth, createCliAuthSession } from './auth.mjs';
 import { writeCliExecutable } from './scripts/test-cli-executable.mjs';
 
 /** A fake provider CLI. Its "stored login" is one marker file. */
@@ -107,7 +107,7 @@ test('a missing CLI and unsupported options are reported', async () => {
   assert.equal((await missing.status()).installed, false);
   await assert.rejects(missing.login(), { code: 'cli_unavailable' });
   assert.throws(() => createCliAuth({ provider: 'grok' }), { code: 'provider_unsupported' });
-  await assert.rejects(createCliAuth({ provider: 'codex', credentialDir: os.tmpdir() }).status(), { code: 'invalid_request' });
+  await assert.rejects(fixture('codex').auth({ credentialDir: os.tmpdir() }).status(), { code: 'invalid_request' });
 });
 
 test('the sidecar signs in while the page only sends the code', { skip: process.platform === 'win32' }, async () => {
@@ -131,4 +131,28 @@ test('the sidecar signs in while the page only sends the code', { skip: process.
   child.kill();
   assert.equal(result.result?.loggedIn, true, JSON.stringify(rows));
   assert.equal(rows.find(row => row.type === 'event').event.type, 'auth.url');
+});
+
+test('a polled sign-in reports progress, failure and cancel', async () => {
+  let finish;
+  const auth = {
+    login: ({ onUpdate }) => new Promise((resolve, reject) => {
+      onUpdate({ type: 'auth.url', url: 'https://auth.openai.com/x', acceptsCode: false });
+      finish = { resolve, reject };
+    }),
+    submitCode: () => false,
+    cancel: () => { finish.reject(Object.assign(new Error('Sign-in was cancelled.'), { code: 'cancelled' })); return true; },
+  };
+  let settled = 0;
+  let session;
+  session = createCliAuthSession(auth, { onSettled: () => { assert.equal(session.snapshot().signingIn, true); settled += 1; } });
+  assert.equal(session.start().url, 'https://auth.openai.com/x');
+  assert.equal(session.start().signingIn, true);
+  finish.reject(new Error('Port is busy.'));
+  await session.done();
+  assert.deepEqual([session.snapshot().signingIn, session.snapshot().url, session.snapshot().error, settled], [false, null, 'Port is busy.', 1]);
+  assert.equal(session.start().error, null);
+  session.cancel();
+  await session.done();
+  assert.deepEqual([session.snapshot().error, settled], [null, 2]);
 });

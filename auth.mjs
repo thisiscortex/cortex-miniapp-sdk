@@ -90,7 +90,7 @@ function appServer(executable, env, onNotification) {
     request,
     set onClose(listener) { onClose = listener; },
     async initialize() {
-      await request('initialize', { clientInfo: { name: 'miniapp-cli-sdk', title: 'Mini App CLI SDK', version: '0.6.0' } });
+      await request('initialize', { clientInfo: { name: 'miniapp-cli-sdk', title: 'Mini App CLI SDK', version: '0.7.0' } });
       send({ method: 'initialized' });
     },
     close() { stopTree(child); },
@@ -314,4 +314,47 @@ export function createCliAuth(options = {}) {
   return Object.freeze({ provider, status, login, submitCode, cancel });
 }
 
-export default { createCliAuth, AUTH_PROVIDERS };
+/**
+ * A sign-in that runs in the background, for hosts whose UI asks how it is going
+ * instead of holding a call open (a local web page over HTTP, for example).
+ */
+export function createCliAuthSession(auth, { onSettled } = {}) {
+  let pending = null;
+  let update = {};
+  let error = null;
+  const snapshot = () => ({
+    signingIn: Boolean(pending),
+    url: update.url ?? null,
+    deviceCode: update.deviceCode ?? null,
+    acceptsCode: update.acceptsCode ?? false,
+    message: update.message ?? null,
+    error,
+  });
+  /** Starts a sign-in unless one is running, and returns at once. */
+  const start = (options = {}) => {
+    if (pending) return snapshot();
+    error = null;
+    update = {};
+    pending = auth.login({ ...options, onUpdate: next => { update = { ...update, ...next }; } })
+      .catch(failure => { if (failure.code !== 'cancelled') error = failure.message; })
+      // Still "signing in" until the host has caught up, so a poll never sees a
+      // finished sign-in next to the old signed-out state.
+      .then(() => onSettled?.())
+      .catch(() => { /* the host's follow-up must not become an unhandled rejection */ })
+      .then(() => {
+        pending = null;
+        update = {};
+      });
+    return snapshot();
+  };
+  return Object.freeze({
+    start,
+    snapshot,
+    submitCode: code => auth.submitCode(code),
+    cancel: () => auth.cancel(),
+    /** Resolves once the running sign-in and its follow-up are over. */
+    done: () => pending || Promise.resolve(),
+  });
+}
+
+export default { createCliAuth, createCliAuthSession, AUTH_PROVIDERS };

@@ -50,3 +50,25 @@ export declare function createCliAuth(options?: CreateCliAuthOptions): {
   submitCode(code: string): boolean;
   cancel(): boolean;
 };
+
+export interface CliAuthSnapshot {
+  signingIn: boolean;
+  url: string | null;
+  deviceCode: string | null;
+  acceptsCode: boolean;
+  message: string | null;
+  /** Why the last sign-in failed; null after a cancel. */
+  error: string | null;
+}
+
+/** A background sign-in for hosts that poll, such as a local web page. */
+export declare function createCliAuthSession(
+  auth: ReturnType<typeof createCliAuth>,
+  options?: { onSettled?: () => unknown },
+): {
+  start(options?: { method?: 'browser' | 'deviceCode'; force?: boolean; timeoutMs?: number }): CliAuthSnapshot;
+  snapshot(): CliAuthSnapshot;
+  submitCode(code: string): boolean;
+  cancel(): boolean;
+  done(): Promise<void>;
+};

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Human and agent reference for @cortex/miniapp-cli-sdk v0.6.0 — direct non-local provider CLI access for standalone native Mini Apps.">
+  <meta name="description" content="Human and agent reference for @cortex/miniapp-cli-sdk v0.7.0 — direct non-local provider CLI access for standalone native Mini Apps.">
   <meta name="ai-document-purpose" content="authoritative-sdk-contract">
   <title>Mini App CLI SDK · Developer & Agent Reference</title>
   <style>
@@ -89,7 +89,7 @@
   {
     "schemaVersion": 1,
     "package": "@cortex/miniapp-cli-sdk",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "purpose": "Allow a standalone native Mini App to call any supported non-local Cortex provider CLI without a Cortex process, endpoint, or token.",
     "providers": ["codex", "claude", "meta", "antigravity", "grok", "kimi"],
     "defaultAuthority": "read-only",
@@ -132,7 +132,7 @@
     <div class="shell">
       <div class="eyebrow">
         <span class="badge">@cortex/miniapp-cli-sdk</span>
-        <span class="badge neutral">v0.6.0</span>
+        <span class="badge neutral">v0.7.0</span>
         <span class="badge neutral">6 CLI providers</span>
       </div>
       <h1>Direct CLI intelligence for standalone Mini Apps.</h1>
@@ -157,7 +157,7 @@
       <a href="#events">Events & errors</a>
       <a href="#sign-in">Sign-in</a>
       <a href="#computer-use">Computer use</a>
-      <a href="#limits">v0.6 limits</a>
+      <a href="#limits">v0.7 limits</a>
       <a href="#agent-contract">Agent contract</a>
       <a href="#security">Security</a>
     </nav>
@@ -350,7 +350,7 @@ agent.stopComputer();                     // kill switch</code></pre>
       </section>
 
       <section id="limits">
-        <h2>v0.6 capability limits</h2>
+        <h2>v0.7 capability limits</h2>
         <div class="callout danger"><strong>Do not invent capabilities.</strong> v0.5 accepts a text prompt and optional model. It does not expose Local LLM, application-defined tools, MCP configuration, attachments, web controls, or interactive provider approvals. The one exception is <code>computer_use</code>, which only the native host can grant.</div>
         <h3>SQLite and other local data</h3>
         <p>The app-owned native process queries SQLite, validates and bounds the result, then places a read-only snapshot in the prompt. The renderer never sends SQL, a database path, or native authority to the SDK.</p>
@@ -405,7 +405,7 @@ await agent.run({
   </div>
 
   <footer>
-    <div class="shell">Authoritative for <strong>@cortex/miniapp-cli-sdk v0.6.0</strong>. Runtime source remains the final contract.</div>
+    <div class="shell">Authoritative for <strong>@cortex/miniapp-cli-sdk v0.7.0</strong>. Runtime source remains the final contract.</div>
   </footer>
 
   <script>

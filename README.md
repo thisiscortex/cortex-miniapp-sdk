@@ -3,7 +3,7 @@
 Open `docs.html` for the self-contained developer and coding-agent reference.
 
 Standalone Mini Apps can call a locally installed agent CLI without launching
-or authenticating through Cortex. Version **0.6.0** provides one normalized
+or authenticating through Cortex. Version **0.7.0** provides one normalized
 contract for every Cortex CLI provider except Local LLM.
 
 | Provider | Native stream | Qualified authority | Ephemeral provider session |
@@ -120,6 +120,12 @@ if (state.installed && !state.loggedIn) {
 }
 // Claude: if the page shows a code instead of returning, auth.submitCode(code).
 ```
+A local web page cannot hold a request open while the user signs in, so wrap it in
+`createCliAuthSession(auth)`: `start()` returns at once, `snapshot()` reports the
+URL, device code and error, `cancel()` stops it. An app that ships without
+`node_modules` copies the code with
+`node scripts/vendor-auth.mjs <app>/vendor/miniapp-cli-sdk`.
+
 
 - Updates are `auth.url` and, after `submitCode`, `auth.message` with the CLI's
   answer (a truncated code is refused but the sign-in stays open).
@@ -182,7 +188,7 @@ bridge; its only optional coordination is the local Codex writer-lock handoff.
 This repository is the source of truth. Consumers pin one immutable tag:
 
 ```json
-"@cortex/miniapp-cli-sdk": "git+https://github.com/thisiscortex/cortex-miniapp-sdk.git#v0.6.0"
+"@cortex/miniapp-cli-sdk": "git+https://github.com/thisiscortex/cortex-miniapp-sdk.git#v0.7.0"
 ```
 
 To release: bump `package.json`, the version strings in `docs.html`, the

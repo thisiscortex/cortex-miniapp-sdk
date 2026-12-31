@@ -3,6 +3,15 @@
 Versions follow semver (0.x: a minor bump may break; the CHANGELOG says so).
 A published tag is immutable. Cortex pins exactly one tag.
 
+## 0.7.0
+
+For apps that serve their UI over HTTP (additive).
+
+- `createCliAuthSession(auth, { onSettled })`: a sign-in that runs in the
+  background and is polled with `snapshot()`.
+- `scripts/vendor-auth.mjs`: copies the sign-in code, with a digest stamp, into an
+  app that ships without `node_modules`.
+
 ## 0.6.0
 
 Sign-in for standalone apps (additive; no existing export or event changed).
