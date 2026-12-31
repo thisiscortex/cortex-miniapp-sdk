@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Human and agent reference for @cortex/miniapp-cli-sdk v0.5.2 — direct non-local provider CLI access for standalone native Mini Apps.">
+  <meta name="description" content="Human and agent reference for @cortex/miniapp-cli-sdk v0.6.0 — direct non-local provider CLI access for standalone native Mini Apps.">
   <meta name="ai-document-purpose" content="authoritative-sdk-contract">
   <title>Mini App CLI SDK · Developer & Agent Reference</title>
   <style>
@@ -89,7 +89,7 @@
   {
     "schemaVersion": 1,
     "package": "@cortex/miniapp-cli-sdk",
-    "version": "0.5.2",
+    "version": "0.6.0",
     "purpose": "Allow a standalone native Mini App to call any supported non-local Cortex provider CLI without a Cortex process, endpoint, or token.",
     "providers": ["codex", "claude", "meta", "antigravity", "grok", "kimi"],
     "defaultAuthority": "read-only",
@@ -132,7 +132,7 @@
     <div class="shell">
       <div class="eyebrow">
         <span class="badge">@cortex/miniapp-cli-sdk</span>
-        <span class="badge neutral">v0.5.2</span>
+        <span class="badge neutral">v0.6.0</span>
         <span class="badge neutral">6 CLI providers</span>
       </div>
       <h1>Direct CLI intelligence for standalone Mini Apps.</h1>
@@ -155,8 +155,9 @@
       <a href="#electron">Electron</a>
       <a href="#tauri">Tauri</a>
       <a href="#events">Events & errors</a>
+      <a href="#sign-in">Sign-in</a>
       <a href="#computer-use">Computer use</a>
-      <a href="#limits">v0.5 limits</a>
+      <a href="#limits">v0.6 limits</a>
       <a href="#agent-contract">Agent contract</a>
       <a href="#security">Security</a>
     </nav>
@@ -300,6 +301,23 @@ MINIAPP_CLI_SESSION_ID=&lt;optional-provider-id&gt;
         </table>
       </section>
 
+      <section id="sign-in">
+        <h2>Sign-in (Claude and Codex)</h2>
+        <p>A standalone app must not assume the user signed in from a terminal. <code>@cortex/miniapp-cli-sdk/auth</code> runs the provider CLI's own OAuth sign-in; the CLI keeps the credential and the SDK never reads a token. Native process only.</p>
+        <pre><code>import { createCliAuth } from '@cortex/miniapp-cli-sdk/auth';
+
+const auth = createCliAuth({ provider: 'claude', credentialDir });
+const { installed, loggedIn } = await auth.status();
+if (installed &amp;&amp; !loggedIn) await auth.login({ onUpdate: showSignInLink });
+// Claude only, when its page shows a code: auth.submitCode(code)</code></pre>
+        <ul>
+          <li>Show <code>update.url</code> as a fallback link, a code field when <code>update.acceptsCode</code>, and <code>update.deviceCode</code> when present. An <code>auth.message</code> update carries the CLI's answer to a submitted code.</li>
+          <li><code>login()</code> keeps an existing login; <code>force: true</code> replaces it. <code>cancel()</code> stops the flow.</li>
+          <li><code>credentialDir</code> (Claude) is the app's own login store; pass the same value to <code>createCliAgent</code>.</li>
+          <li>Sidecar methods: <code>auth.status</code>, <code>auth.login</code>, <code>auth.code</code>, <code>auth.cancel</code>; browser client: <code>connectCli(...).auth</code>.</li>
+        </ul>
+      </section>
+
       <section id="computer-use">
         <h2>Computer use</h2>
         <div class="callout danger"><strong>Native host only.</strong> Computer control is granted by the Electron main process, Tauri sidecar or other trusted native code. A page or the model can never grant, widen or name apps; it can only call <code>stopComputer()</code>.</div>
@@ -332,7 +350,7 @@ agent.stopComputer();                     // kill switch</code></pre>
       </section>
 
       <section id="limits">
-        <h2>v0.5 capability limits</h2>
+        <h2>v0.6 capability limits</h2>
         <div class="callout danger"><strong>Do not invent capabilities.</strong> v0.5 accepts a text prompt and optional model. It does not expose Local LLM, application-defined tools, MCP configuration, attachments, web controls, or interactive provider approvals. The one exception is <code>computer_use</code>, which only the native host can grant.</div>
         <h3>SQLite and other local data</h3>
         <p>The app-owned native process queries SQLite, validates and bounds the result, then places a read-only snapshot in the prompt. The renderer never sends SQL, a database path, or native authority to the SDK.</p>
@@ -387,7 +405,7 @@ await agent.run({
   </div>
 
   <footer>
-    <div class="shell">Authoritative for <strong>@cortex/miniapp-cli-sdk v0.5.2</strong>. Runtime source remains the final contract.</div>
+    <div class="shell">Authoritative for <strong>@cortex/miniapp-cli-sdk v0.6.0</strong>. Runtime source remains the final contract.</div>
   </footer>
 
   <script>

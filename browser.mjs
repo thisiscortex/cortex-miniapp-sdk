@@ -34,6 +34,13 @@ export function connectCli(transport = globalThis.miniAppCli) {
     cancel: requestId => request('cancel', { requestId }),
     /** Lowers authority only: stops any computer control that is running. It can never grant any. */
     stopComputer: () => request('computerStop', {}),
+    /** Sign-in of the provider the host fixed. `onEvent` receives `auth.url`. */
+    auth: Object.freeze({
+      status: () => request('auth.status', {}),
+      login: ({ force, ...options } = {}) => request('auth.login', force === true ? { force: true } : {}, options),
+      submitCode: code => request('auth.code', { code }),
+      cancel: () => request('auth.cancel', {}),
+    }),
   });
 }
 

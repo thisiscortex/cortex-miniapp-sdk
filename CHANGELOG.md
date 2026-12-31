@@ -3,6 +3,18 @@
 Versions follow semver (0.x: a minor bump may break; the CHANGELOG says so).
 A published tag is immutable. Cortex pins exactly one tag.
 
+## 0.6.0
+
+Sign-in for standalone apps (additive; no existing export or event changed).
+
+- `@cortex/miniapp-cli-sdk/auth`: `createCliAuth({ provider: 'claude' | 'codex' })`
+  with `status()`, `login()`, `submitCode()` and `cancel()`. The provider CLI does
+  the OAuth exchange and keeps the credential; the SDK never touches a token.
+- `credentialDir` (Claude) on `createCliAuth` and `createCliAgent` gives an app its
+  own login store, so other tools cannot rotate its refresh token.
+- Sidecar methods `auth.status|login|code|cancel` (`MINIAPP_CLI_CREDENTIAL_DIR`)
+  and the matching `connectCli(...).auth` browser client.
+
 ## 0.5.2
 
 Windows fix (found by a Windows ARM64 run of the mini app kit; no change on macOS or Linux).

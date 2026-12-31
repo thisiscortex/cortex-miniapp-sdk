@@ -1,6 +1,6 @@
 {
   "name": "@cortex/miniapp-cli-sdk",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Connect a standalone desktop Mini App directly to a locally installed agent CLI without Cortex.",
   "keywords": [
     "antigravity",
@@ -40,6 +40,10 @@
     "./computer-use": {
       "types": "./computer-use.d.ts",
       "import": "./computer-use.mjs"
+    },
+    "./auth": {
+      "types": "./auth.d.ts",
+      "import": "./auth.mjs"
     }
   },
   "bin": {
@@ -48,6 +52,9 @@
   "files": [
     "index.mjs",
     "index.d.ts",
+    "cli-env.mjs",
+    "auth.mjs",
+    "auth.d.ts",
     "provider-adapters.mjs",
     "browser.mjs",
     "browser.d.ts",
@@ -67,7 +74,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test sdk.test.mjs computer-use.test.mjs && node scripts/check-version.mjs && node scripts/verify-package.mjs",
+    "test": "node --test sdk.test.mjs auth.test.mjs computer-use.test.mjs && node scripts/check-version.mjs && node scripts/verify-package.mjs",
     "verify:live": "MINIAPP_CLI_SDK_LIVE=1 MINIAPP_CLI_SDK_LIVE_PROVIDERS=codex node scripts/verify-live.mjs",
     "verify:session-live": "MINIAPP_CLI_SDK_LIVE=1 MINIAPP_CLI_SDK_LIVE_PROVIDERS=codex MINIAPP_CLI_SDK_LIVE_PERSIST=1 node scripts/verify-live.mjs",
     "verify:live:computer": "MINIAPP_CLI_SDK_LIVE_COMPUTER=1 MINIAPP_CLI_SDK_LIVE_PROVIDERS=codex node scripts/verify-live-computer.mjs"

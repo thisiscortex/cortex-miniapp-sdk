@@ -12,7 +12,7 @@ const read = (file) => fs.readFileSync(path.join(sdk, file), 'utf8');
 const manifest = JSON.parse(read('package.json'));
 assert.equal(manifest.name, '@cortex/miniapp-cli-sdk');
 assert.equal(manifest.dependencies, undefined, 'the SDK stays dependency-free');
-for (const key of ['.', './browser', './sidecar', './computer-use']) assert(key in manifest.exports, `missing export ${key}`);
+for (const key of ['.', './browser', './sidecar', './computer-use', './auth']) assert(key in manifest.exports, `missing export ${key}`);
 for (const file of manifest.files) assert(fs.existsSync(path.join(sdk, file)), `missing package file ${file}`);
 
 const docsHtml = read('docs.html');
@@ -74,7 +74,7 @@ try {
   const installed = path.join(consumer, 'node_modules', '@cortex', 'miniapp-cli-sdk');
   for (const file of manifest.files) assert(fs.existsSync(path.join(installed, file)), `packed SDK missing ${file}`);
   assert.equal(fs.existsSync(path.join(installed, 'sdk.test.mjs')), false);
-  const imported = execFileSync(process.execPath, ['--input-type=module', '-e', "import {createCliAgent,listCliProviders} from '@cortex/miniapp-cli-sdk'; import {connectCli} from '@cortex/miniapp-cli-sdk/browser'; import {cuaDriverStatus,ensureCuaDriver} from '@cortex/miniapp-cli-sdk/computer-use'; if(typeof cuaDriverStatus!=='function'||typeof ensureCuaDriver!=='function')process.exit(1); if(typeof createCliAgent!=='function'||typeof connectCli!=='function'||listCliProviders().length!==6||listCliProviders().some(row=>row.id==='local'))process.exit(1); console.log('import-ok')"], { cwd: consumer, encoding: 'utf8' }).trim();
+  const imported = execFileSync(process.execPath, ['--input-type=module', '-e', "import {createCliAgent,listCliProviders} from '@cortex/miniapp-cli-sdk'; import {connectCli} from '@cortex/miniapp-cli-sdk/browser'; import {createCliAuth} from '@cortex/miniapp-cli-sdk/auth'; if(typeof createCliAuth!=='function')process.exit(1); import {cuaDriverStatus,ensureCuaDriver} from '@cortex/miniapp-cli-sdk/computer-use'; if(typeof cuaDriverStatus!=='function'||typeof ensureCuaDriver!=='function')process.exit(1); if(typeof createCliAgent!=='function'||typeof connectCli!=='function'||listCliProviders().length!==6||listCliProviders().some(row=>row.id==='local'))process.exit(1); console.log('import-ok')"], { cwd: consumer, encoding: 'utf8' }).trim();
   assert.equal(imported, 'import-ok');
 } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
 console.log('PASS six-provider standalone Mini App CLI SDK tarball and process/browser boundary (Local LLM excluded)');

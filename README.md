@@ -3,7 +3,7 @@
 Open `docs.html` for the self-contained developer and coding-agent reference.
 
 Standalone Mini Apps can call a locally installed agent CLI without launching
-or authenticating through Cortex. Version **0.5.2** provides one normalized
+or authenticating through Cortex. Version **0.6.0** provides one normalized
 contract for every Cortex CLI provider except Local LLM.
 
 | Provider | Native stream | Qualified authority | Ephemeral provider session |
@@ -17,7 +17,8 @@ contract for every Cortex CLI provider except Local LLM.
 
 `listCliProviders()` returns this static capability catalog without launching a
 CLI. `agent.status()` resolves the chosen executable and reports its real
-version and capabilities. Authentication remains owned by that CLI.
+version and capabilities. Authentication remains owned by that CLI; for Claude
+and Codex an app can start that CLI's sign-in itself (see **Sign-in**).
 
 ## Process-side core
 
@@ -104,6 +105,40 @@ Sidecar requests are:
 Events arrive as `{"id":"run-2","type":"event","event":{...}}`, followed by
 one `ok:true` result or bounded `ok:false` error.
 
+## Sign-in (v0.6, native only)
+
+A standalone app cannot assume the user has ever run `claude` or `codex` in a
+terminal. `@cortex/miniapp-cli-sdk/auth` gives it a sign-in button:
+
+```js
+import { createCliAuth } from '@cortex/miniapp-cli-sdk/auth';
+
+const auth = createCliAuth({ provider: 'claude', credentialDir, openUrl: url => shell.openExternal(url) });
+const state = await auth.status(); // { installed, loggedIn, method, email, plan }
+if (state.installed && !state.loggedIn) {
+  await auth.login({ onUpdate: update => window.webContents.send('auth', update) });
+}
+// Claude: if the page shows a code instead of returning, auth.submitCode(code).
+```
+
+- Updates are `auth.url` and, after `submitCode`, `auth.message` with the CLI's
+  answer (a truncated code is refused but the sign-in stays open).
+- The provider CLI must already be installed; `installed: false` means it is not.
+- The CLI performs the OAuth exchange and stores the credential. The SDK reads
+  only its status and never a token.
+- `login()` returns an existing login unchanged. `force: true` replaces it.
+- `credentialDir` (Claude only, absolute, owner-only) is the app's own login
+  store. Refresh tokens are single-use, so a login shared by several tools can
+  sign all of them out. Pass the same `credentialDir` to `createCliAgent`. It
+  also hides the terminal's Claude login from the app, so users sign in once more.
+- Codex always uses the user's `~/.codex` login. If the browser flow cannot
+  start (port 1455 busy), a device code is offered in `update.deviceCode`.
+
+Sidecar hosts use the `auth.status`, `auth.login`, `auth.code` and `auth.cancel`
+methods (`connectCli(...).auth` in the page); `auth.login` emits an `auth.url`
+event and the sidecar opens the system browser (set
+`MINIAPP_CLI_OPEN_BROWSER=0` when the host opens the URL itself).
+
 ## Computer use (v0.5, native only)
 
 `@cortex/miniapp-cli-sdk/computer-use` installs a pinned, hash-verified
@@ -147,7 +182,7 @@ bridge; its only optional coordination is the local Codex writer-lock handoff.
 This repository is the source of truth. Consumers pin one immutable tag:
 
 ```json
-"@cortex/miniapp-cli-sdk": "git+https://github.com/thisiscortex/cortex-miniapp-sdk.git#v0.5.2"
+"@cortex/miniapp-cli-sdk": "git+https://github.com/thisiscortex/cortex-miniapp-sdk.git#v0.6.0"
 ```
 
 To release: bump `package.json`, the version strings in `docs.html`, the

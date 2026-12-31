@@ -98,6 +98,8 @@ export interface CreateCliAgentOptions {
   /** @deprecated Prefer persistSession. `false` is equivalent to persistSession:true. */
   ephemeral?: boolean;
   ignoreUserConfig?: boolean;
+  /** Claude only, process-side: the app's own login store (see createCliAuth). */
+  credentialDir?: string;
   /** Process-side only. Never accept this value from renderer input. */
   executable?: string;
   /** Test/native-host override. Renderer input must never become environment. */
